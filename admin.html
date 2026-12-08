@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Dashboard — Lennon Briggs (@lennonhauls)</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .admin-shell { min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); }
+    .admin-bar { background: var(--navy); color: var(--white); border-bottom: 3px solid var(--burgundy); padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .admin-brand { display: flex; align-items: baseline; gap: 12px; }
+    .admin-brand strong { font: 800 1.25rem/1 var(--display); letter-spacing: 0.04em; text-transform: uppercase; color: var(--white); }
+    .admin-brand span { font: 500 0.78rem/1 var(--mono); color: #C7D0DC; }
+    .admin-user { display: flex; align-items: center; gap: 12px; font-size: 0.88rem; color: #D9E0EA; }
+    .admin-main { flex: 1; max-width: 1320px; width: 100%; margin: 0 auto; padding: 28px 20px 60px; }
+    .admin-login-wrap { max-width: 440px; margin: 56px auto; background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 28px; }
+    .admin-login-wrap h1 { font-size: 1.8rem; margin: 0 0 6px; color: var(--navy); }
+    .admin-login-wrap p { color: var(--text-2); margin: 0 0 20px; font-size: 0.94rem; }
+    .admin-toolbar { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 20px; display: grid; grid-template-columns: 2fr repeat(5, minmax(0, 1fr)) auto; gap: 12px; align-items: end; }
+    @media (max-width: 1100px) { .admin-toolbar { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 640px) { .admin-toolbar { grid-template-columns: 1fr; } }
+    .admin-field label { display: block; font: 600 0.72rem/1 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-2); margin-bottom: 6px; }
+    .admin-field input, .admin-field select, .admin-detail select, .admin-detail textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 6px; font: 400 0.9rem/1.4 var(--sans); background: var(--white); color: var(--text); }
+    .admin-stats { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; font: 500 0.84rem/1 var(--mono); color: var(--text-2); }
+    .admin-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr); gap: 20px; align-items: start; }
+    @media (max-width: 980px) { .admin-layout { grid-template-columns: 1fr; } }
+    .admin-table-card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .admin-table-scroll { overflow-x: auto; }
+    .admin-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .admin-table th { text-align: left; padding: 11px 14px; background: #F4F5F7; border-bottom: 1px solid var(--border); font: 600 0.72rem/1.2 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-2); white-space: nowrap; }
+    .admin-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .admin-table tbody tr { cursor: pointer; transition: background 0.12s ease; }
+    .admin-table tbody tr:hover { background: #FAF8F4; }
+    .admin-table tbody tr.is-selected { background: var(--burgundy-tint); }
+    .status-pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font: 600 0.72rem/1.3 var(--mono); text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; }
+    .status-New { background: #E8EFF8; color: #17283F; }
+    .status-Contacted { background: #FFF4DC; color: #7A4F01; }
+    .status-InProgress { background: #E9E7FD; color: #3D2B8C; }
+    .status-Closed { background: #E3F3EA; color: #165B33; }
+    .status-Spam { background: #FBE9EB; color: #842E36; }
+    .admin-detail { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 22px; position: sticky; top: 20px; }
+    .admin-detail h2 { font-size: 1.5rem; margin: 0 0 4px; color: var(--navy); }
+    .admin-meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; margin: 16px 0; padding: 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; font-size: 0.86rem; }
+    .admin-meta-grid dt { font: 600 0.7rem/1.2 var(--mono); text-transform: uppercase; color: var(--text-2); }
+    .admin-meta-grid dd { margin: 3px 0 0; font-weight: 500; word-break: break-word; }
+    .admin-answers { margin: 16px 0; border-top: 1px solid var(--border); padding-top: 14px; }
+    .admin-answers h3 { font-size: 1rem; margin: 0 0 10px; color: var(--navy); }
+    .answer-row { padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 0.9rem; }
+    .answer-row strong { display: block; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-2); margin-bottom: 2px; }
+    .consent-box { margin: 14px 0; padding: 12px; background: #F7F7F4; border-left: 3px solid var(--navy); font-size: 0.82rem; color: var(--text-2); }
+    .admin-msg { margin-top: 10px; font-size: 0.86rem; font-weight: 600; }
+    .admin-msg.is-error { color: var(--burgundy); }
+    .admin-msg.is-ok { color: #165B33; }
+  </style>
+</head>
+<body class="admin-shell">
+  <header class="admin-bar">
+    <div class="admin-brand">
+      <strong>Lennon Briggs</strong>
+      <span>Submissions Admin</span>
+    </div>
+    <div class="admin-user" id="admin-user-bar" hidden>
+      <span id="admin-user-email"></span>
+      <a class="btn btn-sm btn-ghost" style="color:#fff;border-color:rgba(255,255,255,0.45)" href="index.html">Public Site</a>
+      <button class="btn btn-sm btn-primary" id="admin-logout-btn" type="button">Sign Out</button>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <section id="admin-login-section" class="admin-login-wrap">
+      <h1>Admin Sign In</h1>
+      <p>Sign in with your approved administrator account to review inquiries and applications.</p>
+      <form id="admin-login-form">
+        <div class="admin-field" style="margin-bottom:14px">
+          <label for="login-email">Email</label>
+          <input id="login-email" type="email" autocomplete="username" required>
+        </div>
+        <div class="admin-field" style="margin-bottom:18px">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn-primary" style="width:100%" type="submit" id="login-submit-btn">Sign In</button>
+        <p class="admin-msg" id="login-error" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section id="admin-denied-section" class="admin-login-wrap" hidden>
+      <h1>Access Denied</h1>
+      <p>Your account is signed in, but it is not listed as an approved administrator for this site.</p>
+      <button class="btn btn-primary" id="denied-logout-btn" type="button">Sign Out</button>
+    </section>
+
+    <section id="admin-dashboard-section" hidden>
+      <div class="admin-toolbar">
+        <div class="admin-field">
+          <label for="filter-search">Search</label>
+          <input id="filter-search" type="search" placeholder="Name, email, phone, company, or ID">
+        </div>
+        <div class="admin-field">
+          <label for="filter-type">Form Type</label>
+          <select id="filter-type">
+            <option value="">All types</option>
+            <option value="quick-contact">Quick Contact</option>
+            <option value="start-company">Startup Assistance</option>
+            <option value="dispatch">Dispatch Application</option>
+            <option value="lease-on">Lease-On / Driver</option>
+            <option value="contact">General Contact</option>
+          </select>
+        </div>
+        <div class="admin-field">
+          <label for="filter-program">Program</label>
+          <select id="filter-program">
+            <option value="">All programs</option>
+            <option value="playbook">Hotshot Launch Playbook ($47)</option>
+            <option value="strategyCall">1:1 Strategy Call ($197)</option>
+            <option value="authorityLaunch">Authority Launch ($697)</option>
+            <option value="mentorship">First 90 Days Mentorship ($1,497)</option>
+            <option value="community">Lennon Lanes Community ($29/mo)</option>
+          </select>
+        </div>
+        <div class="admin-field">
+          <label for="filter-status">Status</label>
+          <select id="filter-status">
+            <option value="">All statuses</option>
+            <option value="New">New</option>
+            <option value="Contacted">Contacted</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Closed">Closed</option>
+            <option value="Spam">Spam</option>
+          </select>
+        </div>
+        <div class="admin-field">
+          <label for="filter-date-from">From Date</label>
+          <input id="filter-date-from" type="date">
+        </div>
+        <div class="admin-field">
+          <label for="filter-date-to">To Date</label>
+          <input id="filter-date-to" type="date">
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-sm btn-ghost" id="refresh-btn" type="button">Refresh</button>
+          <button class="btn btn-sm btn-primary" id="export-csv-btn" type="button">Export CSV</button>
+        </div>
+      </div>
+
+      <div class="admin-stats" id="admin-stats"></div>
+
+      <div class="admin-layout">
+        <div class="admin-table-card">
+          <div class="admin-table-scroll">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Submitted</th>
+                  <th>Applicant</th>
+                  <th>Type / Program</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="submissions-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <aside class="admin-detail" id="submission-detail">
+          <p style="color:var(--text-2);margin:0">Select a submission from the list to view full details, update status, or add internal notes.</p>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+  <script src="config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
