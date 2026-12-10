@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Dashboard — Lennon Briggs (@lennonhauls)</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-body">
+  <!-- Sign In Screen -->
+  <section id="admin-login-section" class="admin-auth-wrap">
+    <div class="admin-login-card">
+      <div class="brand-eyebrow">Lennon Briggs · @lennonhauls</div>
+      <h1>Admin Portal</h1>
+      <p>Sign in with your approved administrator credentials to manage submissions, digital guides, and orders.</p>
+      <form id="admin-login-form">
+        <div class="admin-field" style="margin-bottom:14px">
+          <label for="login-email">Email</label>
+          <input id="login-email" type="email" autocomplete="username" required>
+        </div>
+        <div class="admin-field" style="margin-bottom:18px">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn-primary" style="width:100%" type="submit" id="login-submit-btn">Sign In</button>
+        <p class="admin-msg" id="login-error" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Access Denied Screen -->
+  <section id="admin-denied-section" class="admin-auth-wrap" hidden>
+    <div class="admin-login-card">
+      <div class="brand-eyebrow">Authorization Required</div>
+      <h1>Access Denied</h1>
+      <p>Your account is authenticated, but it is not listed in approved administrators.</p>
+      <button class="btn btn-primary" style="width:100%" id="denied-logout-btn" type="button">Sign Out</button>
+    </div>
+  </section>
+
+  <!-- Sidebar Dashboard Shell -->
+  <div id="admin-dashboard-section" class="dash-shell" hidden>
+    <aside class="dash-sidebar" id="dash-sidebar">
+      <div class="dash-brand">
+        <strong>Lennon Briggs</strong>
+        <span>Product &amp; Lead Admin</span>
+      </div>
+      <nav class="dash-nav" aria-label="Admin sections">
+        <button type="button" class="dash-nav-btn is-active" data-section="dashboard">
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="dash-nav-btn" data-section="submissions">
+          <span>Submissions</span>
+          <span class="nav-badge" id="badge-submissions">0</span>
+        </button>
+        <button type="button" class="dash-nav-btn" data-section="guides">
+          <span>Manage Guides</span>
+          <span class="nav-badge" id="badge-guides">0</span>
+        </button>
+        <button type="button" class="dash-nav-btn" data-section="orders">
+          <span>Orders</span>
+          <span class="nav-badge" id="badge-orders">0</span>
+        </button>
+        <button type="button" class="dash-nav-btn" data-section="customers">
+          <span>Customers</span>
+        </button>
+        <button type="button" class="dash-nav-btn" data-section="community">
+          <span>Community</span>
+        </button>
+        <button type="button" class="dash-nav-btn" data-section="analytics">
+          <span>Analytics</span>
+        </button>
+        <button type="button" class="dash-nav-btn" data-section="settings">
+          <span>Settings</span>
+        </button>
+      </nav>
+      <div class="dash-sidebar-foot">
+        <span class="admin-email" id="admin-user-email"></span>
+        <div class="dash-sidebar-actions">
+          <a class="btn btn-sm btn-ghost" style="color:#fff;border-color:rgba(255,255,255,0.35);flex:1;text-align:center" href="index.html">Public Site</a>
+          <button class="btn btn-sm btn-primary" id="admin-logout-btn" type="button" style="flex:1">Sign Out</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="dash-main">
+      <header class="dash-topbar">
+        <div class="dash-topbar-left">
+          <button type="button" class="mobile-menu-btn" id="mobile-menu-btn">Menu</button>
+          <h1 id="topbar-title">Dashboard</h1>
+        </div>
+        <div class="btn-row-sm">
+          <button type="button" class="btn btn-sm btn-ghost" id="global-refresh-btn">Refresh Data</button>
+          <button type="button" class="btn btn-sm btn-primary" id="topbar-new-guide-btn">Upload New Guide</button>
+        </div>
+      </header>
+
+      <main class="dash-content">
+        <!-- 1. DASHBOARD OVERVIEW -->
+        <section id="view-dashboard" class="dash-view">
+          <div class="kpi-grid" id="dashboard-kpis"></div>
+          <div class="panel-grid-2">
+            <div class="panel-card">
+              <div class="panel-head">
+                <h2>Recent Submissions</h2>
+                <button type="button" class="btn btn-sm btn-ghost" data-jump="submissions">View All</button>
+              </div>
+              <div id="overview-recent-submissions"></div>
+            </div>
+            <div class="panel-card">
+              <div class="panel-head">
+                <h2>Pending Purchase Verifications</h2>
+                <button type="button" class="btn btn-sm btn-ghost" data-jump="orders">Manage Orders</button>
+              </div>
+              <div id="overview-pending-orders"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. SUBMISSIONS -->
+        <section id="view-submissions" class="dash-view" hidden>
+          <div class="admin-toolbar">
+            <div class="admin-field">
+              <label for="filter-search">Search</label>
+              <input id="filter-search" type="search" placeholder="Name, email, phone, company, or ID">
+            </div>
+            <div class="admin-field">
+              <label for="filter-type">Form Type</label>
+              <select id="filter-type">
+                <option value="">All types</option>
+                <option value="quick-contact">Quick Contact</option>
+                <option value="start-company">Startup Assistance</option>
+                <option value="dispatch">Dispatch Application</option>
+                <option value="lease-on">Lease-On / Driver</option>
+                <option value="contact">General Contact</option>
+              </select>
+            </div>
+            <div class="admin-field">
+              <label for="filter-program">Program</label>
+              <select id="filter-program">
+                <option value="">All programs</option>
+                <option value="playbook">Hotshot Launch Playbook ($47)</option>
+                <option value="strategyCall">1:1 Strategy Call ($197)</option>
+                <option value="authorityLaunch">Authority Launch ($697)</option>
+                <option value="mentorship">First 90 Days Mentorship ($1,497)</option>
+                <option value="community">Lennon Lanes Community ($29/mo)</option>
+              </select>
+            </div>
+            <div class="admin-field">
+              <label for="filter-status">Status</label>
+              <select id="filter-status">
+                <option value="">All statuses</option>
+                <option value="New">New</option>
+                <option value="Contacted">Contacted</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Closed">Closed</option>
+                <option value="Spam">Spam</option>
+              </select>
+            </div>
+            <div class="admin-field">
+              <label for="filter-date-from">From Date</label>
+              <input id="filter-date-from" type="date">
+            </div>
+            <div class="admin-field">
+              <label for="filter-date-to">To Date</label>
+              <input id="filter-date-to" type="date">
+            </div>
+            <div>
+              <button class="btn btn-sm btn-primary" id="export-csv-btn" type="button">Export CSV</button>
+            </div>
+          </div>
+
+          <p id="admin-stats" style="margin:0 0 12px;font:500 0.82rem/1 'IBM Plex Mono',monospace;color:#626975"></p>
+
+          <div class="split-view">
+            <div class="table-card">
+              <div class="table-scroll">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Submitted</th>
+                      <th>Applicant</th>
+                      <th>Type / Program</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="submissions-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+            <aside class="detail-card" id="submission-detail">
+              <p style="color:#626975;margin:0">Select a submission to inspect full answers, update status, or save internal notes.</p>
+            </aside>
+          </div>
+        </section>
+
+        <!-- 3. MANAGE GUIDES -->
+        <section id="view-guides" class="dash-view" hidden>
+          <div class="panel-head" style="margin-bottom:16px">
+            <h2>Digital Guides Catalog</h2>
+            <button type="button" class="btn btn-primary" id="new-guide-btn">Upload New Guide</button>
+          </div>
+
+          <div id="guide-editor-panel" class="panel-card" style="margin-bottom:22px" hidden>
+            <div class="panel-head">
+              <h2 id="guide-editor-heading">Upload New Guide</h2>
+              <button type="button" class="btn btn-sm btn-ghost" id="close-guide-editor-btn">Close Editor</button>
+            </div>
+            <div class="guide-editor-layout">
+              <form id="guide-form" class="guide-form-grid">
+                <input type="hidden" id="guide-id">
+                <div class="admin-field full">
+                  <label for="guide-title">Guide Title *</label>
+                  <input id="guide-title" type="text" required placeholder="e.g. Hotshot Broker &amp; Rate Negotiation Playbook">
+                </div>
+                <div class="admin-field">
+                  <label for="guide-category">Category *</label>
+                  <select id="guide-category" required>
+                    <option value="Startup & Compliance">Startup &amp; Compliance</option>
+                    <option value="CDL & Licensing">CDL &amp; Licensing</option>
+                    <option value="Dispatch & Freight">Dispatch &amp; Freight</option>
+                    <option value="Business & Finance">Business &amp; Finance</option>
+                    <option value="Templates & Checklists">Templates &amp; Checklists</option>
+                  </select>
+                </div>
+                <div class="admin-field">
+                  <label for="guide-status">Status *</label>
+                  <select id="guide-status" required>
+                    <option value="draft">Draft</option>
+                    <option value="published">Published</option>
+                    <option value="archived">Archived</option>
+                  </select>
+                </div>
+                <div class="admin-field full">
+                  <label for="guide-short">Short Description *</label>
+                  <input id="guide-short" type="text" maxlength="320" required placeholder="Concise summary shown on guide cards">
+                </div>
+                <div class="admin-field full">
+                  <label for="guide-detailed">Detailed Description</label>
+                  <textarea id="guide-detailed" rows="4" placeholder="Full product breakdown shown on the guide details page"></textarea>
+                </div>
+                <div class="admin-field full">
+                  <label for="guide-contents">Guide Contents (one item per line)</label>
+                  <textarea id="guide-contents" rows="4" placeholder="12-step authority checklist&#10;Cost-per-mile worksheet&#10;Broker packet template"></textarea>
+                </div>
+                <div class="admin-field">
+                  <label for="guide-price">Original Price (USD) *</label>
+                  <input id="guide-price" type="number" min="0" step="0.01" value="47.00">
+                </div>
+                <div class="admin-field">
+                  <label for="guide-discount">Discounted Price (USD, optional)</label>
+                  <input id="guide-discount" type="number" min="0" step="0.01" placeholder="Leave blank if none">
+                </div>
+                <div class="admin-field">
+                  <label class="check-toggle"><input id="guide-is-free" type="checkbox"> Free Guide ($0)</label>
+                </div>
+                <div class="admin-field">
+                  <label class="check-toggle"><input id="guide-is-featured" type="checkbox"> Featured Guide</label>
+                </div>
+                <div class="admin-field">
+                  <label for="guide-cover-file">Cover Image (JPG/PNG/WebP — Public)</label>
+                  <input id="guide-cover-file" type="file" accept="image/jpeg,image/png,image/webp">
+                  <small id="guide-cover-existing" style="color:#626975"></small>
+                </div>
+                <div class="admin-field">
+                  <label for="guide-preview-file">Public Preview PDF (Optional)</label>
+                  <input id="guide-preview-file" type="file" accept="application/pdf">
+                  <small id="guide-preview-existing" style="color:#626975"></small>
+                </div>
+                <div class="admin-field full">
+                  <label for="guide-full-file">Complete PDF Guide (Private Storage)</label>
+                  <input id="guide-full-file" type="file" accept="application/pdf">
+                  <small id="guide-full-existing" style="color:#626975"></small>
+                </div>
+                <div class="full btn-row-sm">
+                  <button type="submit" class="btn btn-primary" id="save-guide-btn">Save Guide</button>
+                  <span class="admin-msg" id="guide-save-msg"></span>
+                </div>
+              </form>
+
+              <div>
+                <p style="margin:0 0 8px;font:600 0.72rem/1 'IBM Plex Mono',monospace;text-transform:uppercase;color:#626975">Live Product Preview</p>
+                <div class="preview-card">
+                  <div class="preview-cover" id="live-preview-cover">No cover selected</div>
+                  <div class="preview-body">
+                    <div class="preview-cat" id="live-preview-cat">Startup &amp; Compliance</div>
+                    <h3 class="preview-title" id="live-preview-title">Untitled Guide</h3>
+                    <div class="preview-price" id="live-preview-price"><strong>$47.00</strong></div>
+                    <p id="live-preview-short" style="font-size:0.9rem;color:#626975;margin:0"></p>
+                    <ul class="preview-contents" id="live-preview-contents"></ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Guide</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Status</th>
+                    <th>Files</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="guides-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. ORDERS -->
+        <section id="view-orders" class="dash-view" hidden>
+          <div class="admin-toolbar" style="grid-template-columns: 2fr 1fr auto">
+            <div class="admin-field">
+              <label for="order-search">Search Orders</label>
+              <input id="order-search" type="search" placeholder="Order ID (LB-...), customer name, email, or Instagram">
+            </div>
+            <div class="admin-field">
+              <label for="order-status-filter">Payment Status</label>
+              <select id="order-status-filter">
+                <option value="">All statuses</option>
+                <option value="pending_verification">Pending Verification</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
+            <div></div>
+          </div>
+
+          <div class="split-view">
+            <div class="table-card">
+              <div class="table-scroll">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Order ID</th>
+                      <th>Customer</th>
+                      <th>Guide &amp; Amount</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="orders-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+            <aside class="detail-card" id="order-detail">
+              <p style="color:#626975;margin:0">Select an order to verify payment and approve or reject customer access.</p>
+            </aside>
+          </div>
+        </section>
+
+        <!-- 5. CUSTOMERS -->
+        <section id="view-customers" class="dash-view" hidden>
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Customer Email</th>
+                    <th>Name</th>
+                    <th>Approved Guides</th>
+                    <th>Granted Date</th>
+                  </tr>
+                </thead>
+                <tbody id="customers-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. COMMUNITY -->
+        <section id="view-community" class="dash-view" hidden>
+          <div class="panel-card">
+            <div class="panel-head">
+              <h2>Community &amp; Mentorship Inquiries</h2>
+            </div>
+            <div class="table-scroll">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Submitted</th>
+                    <th>Applicant</th>
+                    <th>Program</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="community-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. ANALYTICS -->
+        <section id="view-analytics" class="dash-view" hidden>
+          <div class="panel-grid-2" id="analytics-grid"></div>
+        </section>
+
+        <!-- 8. SETTINGS -->
+        <section id="view-settings" class="dash-view" hidden>
+          <div class="panel-grid-2">
+            <div class="panel-card">
+              <div class="panel-head"><h2>Approved Administrators</h2></div>
+              <div id="settings-admins-list"></div>
+            </div>
+            <div class="panel-card">
+              <div class="panel-head"><h2>Platform Configuration</h2></div>
+              <dl class="meta-grid" id="settings-platform-info"></dl>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+  <script src="config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Guides — Lennon Briggs (@lennonhauls)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .lib-header { background: var(--navy); color: var(--white); padding: 16px 24px; border-bottom: 3px solid var(--burgundy); display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .lib-header strong { font: 800 1.35rem/1 var(--display); letter-spacing: 0.04em; text-transform: uppercase; color: var(--white); }
+    .lib-wrap { max-width: 1100px; margin: 0 auto; padding: 36px 20px 72px; }
+    .lib-auth-card { max-width: 460px; margin: 36px auto; background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 28px; }
+    .lib-auth-card h1 { font-size: 1.8rem; margin: 0 0 8px; color: var(--navy); }
+    .lib-tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+    .lib-tabs button { flex: 1; }
+    .lib-msg { margin-top: 10px; font-size: 0.88rem; font-weight: 600; }
+    .lib-msg.is-error { color: var(--burgundy); }
+    .lib-msg.is-ok { color: #165B33; }
+  </style>
+</head>
+<body>
+  <header class="lib-header">
+    <div>
+      <strong>Lennon Briggs</strong>
+      <span style="margin-left:10px;font:500 0.78rem/1 var(--mono);color:#C7D0DC">Customer Guide Portal</span>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <span id="lib-user-email" style="font-size:0.86rem;color:#D9E0EA"></span>
+      <a class="btn btn-sm btn-ghost" style="color:#fff;border-color:rgba(255,255,255,0.4)" href="index.html">Back to Website</a>
+      <button type="button" class="btn btn-sm btn-primary" id="lib-logout-btn" hidden>Sign Out</button>
+    </div>
+  </header>
+
+  <main class="lib-wrap">
+    <section id="lib-auth-section" class="lib-auth-card">
+      <h1>Access Your Guides</h1>
+      <p class="small">Sign in with the email address used on your order to download your approved digital guides.</p>
+      <div class="lib-tabs">
+        <button type="button" class="btn btn-sm btn-primary" id="tab-signin">Sign In</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="tab-signup">Create Account</button>
+      </div>
+      <form id="lib-auth-form" class="form-grid">
+        <div class="full">
+          <label for="lib-email">Email <span class="req">*</span></label>
+          <input id="lib-email" type="email" autocomplete="email" required>
+        </div>
+        <div class="full">
+          <label for="lib-password">Password <span class="req">*</span></label>
+          <input id="lib-password" type="password" autocomplete="current-password" minlength="6" required>
+        </div>
+        <div class="full">
+          <button type="submit" class="btn btn-primary" style="width:100%" id="lib-auth-submit">Sign In</button>
+          <p class="lib-msg" id="lib-auth-msg" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </section>
+
+    <section id="lib-portal-section" hidden>
+      <div style="margin-bottom:28px">
+        <span class="eyebrow"><span class="eyebrow-num">Library</span> Approved Downloads</span>
+        <h1 style="margin-top:8px">Your Purchased <em>Guides.</em></h1>
+      </div>
+      <div class="grid g3 published-guides-grid" id="lib-guides-grid"></div>
+
+      <div style="margin-top:48px">
+        <h2>Your Order History</h2>
+        <div class="table-wrap" style="background:var(--white);border:1px solid var(--border);border-radius:12px;overflow:auto">
+          <table style="width:100%;border-collapse:collapse;font-size:0.9rem">
+            <thead>
+              <tr>
+                <th style="text-align:left;padding:12px 14px;border-bottom:1px solid var(--border)">Order ID</th>
+                <th style="text-align:left;padding:12px 14px;border-bottom:1px solid var(--border)">Guide</th>
+                <th style="text-align:left;padding:12px 14px;border-bottom:1px solid var(--border)">Amount</th>
+                <th style="text-align:left;padding:12px 14px;border-bottom:1px solid var(--border)">Status</th>
+                <th style="text-align:left;padding:12px 14px;border-bottom:1px solid var(--border)">Date</th>
+              </tr>
+            </thead>
+            <tbody id="lib-orders-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+  <script src="config.js"></script>
+  <script src="library.js"></script>
+</body>
+</html>
