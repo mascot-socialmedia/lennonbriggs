@@ -695,12 +695,53 @@
       var tdStatus = document.createElement("td");
       tdStatus.appendChild(el("span", "status-pill pill-" + g.status, g.status));
 
-      var filesSummary = [
-        g.cover_image_path ? "Cover" : "No cover",
-        g.preview_pdf_path ? "Preview PDF" : "No preview",
-        g.full_pdf_path ? "Full PDF" : "No full PDF"
-      ].join(" · ");
-      var tdFiles = el("td", "small", filesSummary);
+      var tdFiles = document.createElement("td");
+      var docLinks = el("div", "btn-row-sm");
+      if (g.cover_image_url) {
+        var coverA = el("a", "btn btn-sm btn-ghost", "Cover");
+        coverA.href = g.cover_image_url;
+        coverA.target = "_blank";
+        coverA.rel = "noopener";
+        docLinks.appendChild(coverA);
+      }
+      if (g.preview_pdf_url) {
+        var prevA = el("a", "btn btn-sm btn-ghost", "Preview PDF");
+        prevA.href = g.preview_pdf_url;
+        prevA.target = "_blank";
+        prevA.rel = "noopener";
+        docLinks.appendChild(prevA);
+      }
+      if (g.full_pdf_path) {
+        var fullBtn = el("button", "btn btn-sm btn-ghost", "Full PDF");
+        fullBtn.type = "button";
+        fullBtn.addEventListener("click", async function () {
+          fullBtn.disabled = true;
+          fullBtn.textContent = "Loading...";
+          try {
+            var res = await fetch(sbConfig.guideDownloadEndpoint, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                apikey: sbConfig.publishableKey,
+                Authorization: "Bearer " + state.session.access_token
+              },
+              body: JSON.stringify({ guide_id: g.id })
+            });
+            var data = await res.json();
+            if (res.ok && data.ok && data.signed_url) {
+              window.open(data.signed_url, "_blank", "noopener");
+            }
+          } finally {
+            fullBtn.disabled = false;
+            fullBtn.textContent = "Full PDF";
+          }
+        });
+        docLinks.appendChild(fullBtn);
+      }
+      if (!g.cover_image_url && !g.preview_pdf_url && !g.full_pdf_path) {
+        docLinks.appendChild(el("span", "small", "No documents uploaded"));
+      }
+      tdFiles.appendChild(docLinks);
 
       var tdActions = document.createElement("td");
       var rowBtns = el("div", "btn-row-sm");
